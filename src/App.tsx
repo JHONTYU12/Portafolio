@@ -13,16 +13,27 @@
  */
 //Libreria React
 import React from 'react';
+// Rutas: cada URL muestra una página distinta
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 //Importamos nuestras paguinas
-import { HomePage } from './design-system';
+import { HomePage, ProjectDetailPage } from './design-system';
 
 
 //Funcion que define el componente
 function App() {
   return (
-    <div className="App">
-      <HomePage />
-    </div>
+    <BrowserRouter>
+      <div className="App">
+        <Routes>
+          {/* Portafolio */}
+          <Route path="/" element={<HomePage />} />
+          {/* Detalle de un proyecto: documentos, Figma, presentación */}
+          <Route path="/proyectos/:slug" element={<ProjectDetailPage />} />
+          {/* Cualquier otra URL vuelve al inicio */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
   );
 }
 

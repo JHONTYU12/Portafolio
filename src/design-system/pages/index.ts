@@ -5,4 +5,5 @@
  * Las páginas son la implementación final que utiliza organismos, moléculas y átomos.
  */
 
-export { HomePage, type HomePageProps } from './HomePage/HomePage'; 
+export { HomePage, type HomePageProps } from './HomePage/HomePage';
+export { ProjectDetailPage } from './ProjectDetailPage/ProjectDetailPage'; 

@@ -56,6 +56,12 @@ export interface ButtonProps {
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Tipo de botón (BOTON, FOMRULARIO, RESETEAR) */
   type?: 'button' | 'submit' | 'reset';
+  /** Si se pasa href, el botón se dibuja como un link <a> con el mismo estilo */
+  href?: string;
+  /** Dónde abrir el link (ej. '_blank' para otra pestaña) */
+  target?: string;
+  /** Descargar el archivo del href en lugar de abrirlo */
+  download?: boolean;
 }
 
 // Estilos base del botón
@@ -256,6 +262,7 @@ const StyledButton = styled.button<Omit<ButtonProps, 'children' | 'onClick'>>`
 // los estilos camvian segun los porps del componente como size o variant 
 
 ${baseButtonStyles}
+  text-decoration: none; // por si se usa como link <a>
   ${({ size = 'md' }) => sizeStyles[size]}
   ${({ variant = 'primary' }) => variantStyles[variant]}
 `;
@@ -298,6 +305,9 @@ export const Button: React.FC<ButtonProps> = ({
   className, //estilos extras
   onClick,// funcion que se ejecuta al hacer click
   type = 'button', //
+  href,
+  target,
+  download,
   ...props // todas las otras variables que no mencione
 //HASTA AQUI REACT SABE LO QUE SE PUEDE PASAR
 }) => {
@@ -333,6 +343,25 @@ export const Button: React.FC<ButtonProps> = ({
     return children;
   };
   
+  // Si tiene href lo dibujamos como link <a> (se puede abrir en otra pestaña, descargar, etc.)
+  if (href) {
+    return (
+      <StyledButton
+        as="a"
+        variant={variant}
+        size={size}
+        className={className}
+        href={href}
+        target={target}
+        rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+        download={download || undefined}
+        {...props}
+      >
+        {renderContent()}
+      </StyledButton>
+    );
+  }
+
   // Devuelve lo que se muestra visualmente
   return (
     <StyledButton

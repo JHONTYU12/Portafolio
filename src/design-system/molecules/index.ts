@@ -7,4 +7,5 @@
 
 export { Card, type CardProps } from './Card/Card';
 export { TechnologyCard } from './TechnologyCard/TechnologyCard';
-export { ProjectTechnologies } from './ProjectTechnologies/ProjectTechnologies'; 
+export { ProjectTechnologies } from './ProjectTechnologies/ProjectTechnologies';
+export { ResourceCard, type ResourceCardProps } from './ResourceCard/ResourceCard'; 

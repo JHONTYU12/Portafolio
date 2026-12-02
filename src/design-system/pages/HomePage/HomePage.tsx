@@ -13,13 +13,15 @@
  * - Páginas: Implementación final ← ESTE COMPONENTE
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import styled from 'styled-components';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { colors, spacing } from '../../tokens';
 import { Text, Button, Stack } from '../../atoms';
 import { Card, TechnologyCard, ProjectTechnologies } from '../../molecules';
 import { Header, Footer, Hero } from '../../organisms';
 import { useScrollSpy, useScrollTo } from '../../hooks';
+import { socialLinks, contactInfo } from '../../../data/contact';
 
 // Props del componente HomePage
 export interface HomePageProps {
@@ -38,6 +40,10 @@ export interface HomePageProps {
     image?: string;
     technologies: string[];
     link?: string;
+    /** Página interna del proyecto (ej. '/proyectos/devsu'). Si existe, se usa en lugar de link */
+    route?: string;
+    /** Texto del botón (por defecto "Ver Proyecto") */
+    cta?: string;
   }>;
   /** Tecnologías que usa */
   technologies?: Array<{
@@ -116,6 +122,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   },
   featuredProjects = [
     {
+      id: "devsu",
+      title: "Ayudar sin suplantar · Devsu",
+      description: "Design challenge para Devsu: una Red de apoyo para que las familias ayuden a los asegurados mayores sin usar su clave. Investigación, sistema de diseño y prototipo.",
+      technologies: ["Figma", "UX Research", "Design System", "WCAG 2.2"],
+      image: "/files/devsu/thumbs/portada.jpg",
+      route: "/proyectos/devsu",
+      cta: "Ver proyecto y documentos"
+    },
+    {
       id: "1",
       title: "Apex Sentinels",
       description: "Plataforma de monitoreo en tiempo real de armas utilizando IA y Machine Learning.",
@@ -162,6 +177,21 @@ export const HomePage: React.FC<HomePageProps> = ({
   className,
   ...props
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Si llegamos con un #seccion (ej. al volver desde un proyecto), bajamos a esa sección
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.replace('#', '');
+    // esperamos un frame para que la página ya esté pintada
+    const frame = requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (element) window.scrollTo({ top: element.offsetTop - 80 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash]);
+
   // Hook para detectar sección activa
   const activeSection = useScrollSpy(['inicio', 'proyectos', 'tecnologias', 'contacto'], 80);
   
@@ -232,9 +262,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => project.link && window.open(project.link, '_blank')}
+                  onClick={() => {
+                    // Proyecto con página propia: navegamos dentro del portafolio
+                    if (project.route) navigate(project.route);
+                    else if (project.link) window.open(project.link, '_blank');
+                  }}
                 >
-                  Ver Proyecto
+                  {project.cta ?? 'Ver Proyecto'}
                 </Button>
               }
               elevated
@@ -269,16 +303,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Footer - ORGANISMO */}
       <div id="contacto">
         <Footer
-          socialLinks={[
-            { label: 'GitHub', href: 'https://github.com/JHONTYU12', icon: { src: '/icons/github.svg', alt: 'GitHub' } },
-            { label: 'LinkedIn', href: 'https://www.linkedin.com/in/josue-peralta-02424b276/', icon: { src: '/icons/linkedin.svg', alt: 'LinkedIn' } },
-            { label: 'Twitter', href: 'https://x.com/peraltajosue112?s=21', icon: { src: '/icons/twitter.svg', alt: 'Twitter' } },
-            { label: 'Email', href: 'mailto:peraltajosue111@gmail.com', icon: { src: '/icons/email.svg', alt: 'Email' } }
-          ]}
-          contactInfo={{
-            email: 'peraltajosue111@gmail.com',
-            address: 'Quito, Ecuador'
-          }}
+          socialLinks={socialLinks}
+          contactInfo={contactInfo}
         />
       </div>
     </PageContainer>
